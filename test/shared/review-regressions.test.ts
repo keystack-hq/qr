@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { EncodeError, RMQR_SIZES, encodeMicroQR, encodeQR, encodeRMQR, toSVG, toTerminal } from '../../src/index.js';
-import { event, geo, vcard } from '../../src/payload/index.js';
+import { EncodeError, RMQR_SIZES, drawToContext, encodeEAN13, encodeMicroQR, encodeQR, encodeRMQR, encodeUPCA, toCanvas, toSVG, toTerminal } from '../../src/index.js';
+import { email, event, geo, vcard } from '../../src/payload/index.js';
 
 describe('input handling', () => {
   it('rejects unpaired surrogates instead of silently replacing them', () => {
@@ -93,5 +93,53 @@ describe('payload fixes', () => {
   it('escapes a lone carriage return', () => {
     expect(vcard({ name: 'A', note: 'x\ry' })).toContain(String.raw`NOTE:x\ny`);
     expect(event({ title: 'a\rb', start: new Date(0) })).toContain(String.raw`SUMMARY:a\nb`);
+  });
+});
+
+describe('second review fixes', () => {
+  const recorder = () => {
+    const fills: number[][] = [];
+    const ctx = {
+      fillStyle: '' as unknown,
+      font: '',
+      textAlign: '',
+      fillRect: (x: number, y: number, w: number, h: number) => void fills.push([x, y, w, h]),
+      clearRect: () => {},
+      fillText: () => {},
+    };
+    return { ctx, fills };
+  };
+
+  it('fills the whole canvas at fractional scales', () => {
+    for (const scale of [1.01, 1.3, 1.5, 2.49]) {
+      const { ctx, fills } = recorder();
+      const canvas = toCanvas(encodeQR('hi'), { width: 0, height: 0, getContext: () => ctx }, { scale, onWarning: false });
+      expect(fills[0]).toEqual([0, 0, canvas.width, canvas.height]);
+      const size = drawToContext(encodeQR('hi'), recorder().ctx, { scale, onWarning: false });
+      expect(size).toEqual({ width: canvas.width, height: canvas.height });
+    }
+  });
+
+  it('keeps EAN-13 / UPC-A outer labels inside the image when margin is 0', () => {
+    for (const symbol of [encodeEAN13('590123412345'), encodeUPCA('03600029145')]) {
+      const svg = toSVG(symbol, { margin: 0 });
+      const width = Number(/viewBox="0 0 ([\d.]+)/.exec(svg)![1]);
+      for (const [, x] of svg.matchAll(/<text x="([-\d.]+)"/g)) {
+        expect(Number(x) - 3).toBeGreaterThanOrEqual(0);
+        expect(Number(x) + 3).toBeLessThanOrEqual(width);
+      }
+    }
+    // Default margins are already wide enough and are unchanged.
+    expect(toSVG(encodeEAN13('590123412345'))).toMatch(/viewBox="0 0 113 /);
+  });
+
+  it('gives specific errors for a bad Micro QR mode and a conflicting rMQR height', () => {
+    expect(() => encodeMicroQR('abc', { mode: 'numeric' })).toThrow(/cannot be encoded in numeric mode/);
+    expect(() => encodeRMQR('abc', { version: 'R7x43', height: 9 })).toThrow(/"R7x43" does not have height 9/);
+    expect(() => encodeRMQR('abc', { height: 8 })).toThrow(/Invalid rMQR height 8/);
+  });
+
+  it('leaves the @ of mailto addresses unencoded', () => {
+    expect(email({ to: 'a+b@c.co', cc: ['"x@y"@d.co'] })).toBe('mailto:a%2Bb@c.co?cc=%22x%40y%22@d.co');
   });
 });

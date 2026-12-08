@@ -87,8 +87,13 @@ export function qrAlignmentPositions(version: number): number[] {
   return result;
 }
 
+/** Character-count-indicator size class: versions 1–9, 10–26 and 27–40. */
+function versionGroup(version: number): number {
+  return version <= 9 ? 0 : version <= 26 ? 1 : 2;
+}
+
 function qrSpec(version: number): SegmentSpec {
-  const group = version <= 9 ? 0 : version <= 26 ? 1 : 2;
+  const group = versionGroup(version);
   const countBits: Record<Mode, readonly number[]> = {
     numeric: [10, 12, 14],
     alphanumeric: [9, 11, 13],
@@ -129,7 +134,7 @@ export function encodeQR(data: string | Uint8Array, options: QROptions = {}): QR
   let segments: ReturnType<typeof optimalSegments> = null;
   for (let version = minVersion; version <= maxVersion; version++) {
     const spec = qrSpec(version);
-    const groupKey = version <= 9 ? 0 : version <= 26 ? 1 : 2;
+    const groupKey = versionGroup(version);
     if (groupKey !== lastGroupKey) {
       lastGroupKey = groupKey;
       if (mode === 'auto') segments = optimalSegments(units, spec);

@@ -24,6 +24,13 @@ describe('keystack-qr CLI', () => {
     expect(r.stdout).toContain('Usage: keystack-qr');
   });
 
+  it('prints help to stderr and fails when no input is given', () => {
+    const r = run();
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe('');
+    expect(r.stderr).toContain('Usage: keystack-qr');
+  });
+
   it('prints a QR code to the terminal', () => {
     const r = run('hello');
     expect(r.status).toBe(0);

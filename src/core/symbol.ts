@@ -8,7 +8,13 @@ export type MicroQRErrorCorrectionLevel = 'L' | 'M' | 'Q';
 export type MicroQRVersion = 'M1' | 'M2' | 'M3' | 'M4';
 export type RMQRErrorCorrectionLevel = 'M' | 'H';
 /** rMQR size name, e.g. `"R13x77"` (height × width). */
-export type RMQRVersionName = `R${7 | 9 | 11 | 13 | 15 | 17}x${27 | 43 | 59 | 77 | 99 | 139}`;
+export type RMQRVersionName =
+  | `R7x${43 | 59 | 77 | 99 | 139}`
+  | `R9x${43 | 59 | 77 | 99 | 139}`
+  | `R11x${27 | 43 | 59 | 77 | 99 | 139}`
+  | `R13x${27 | 43 | 59 | 77 | 99 | 139}`
+  | `R15x${43 | 59 | 77 | 99 | 139}`
+  | `R17x${43 | 59 | 77 | 99 | 139}`;
 
 interface MatrixSymbolBase {
   readonly kind: 'matrix';

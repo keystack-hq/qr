@@ -39,9 +39,13 @@ function main(argv: string[]): number {
       help: { type: 'boolean', short: 'h' },
     },
   });
-  if (values.help || positionals.length === 0) {
+  if (values.help) {
     process.stdout.write(HELP);
-    return values.help ? 0 : 1;
+    return 0;
+  }
+  if (positionals.length === 0) {
+    process.stderr.write(HELP);
+    return 1;
   }
   const text = positionals.join(' ');
   const ec = values.ec?.toUpperCase();

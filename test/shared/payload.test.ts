@@ -23,9 +23,9 @@ describe('payload builders', () => {
 
   it('email percent-encodes fields', () => {
     expect(email({ to: 'a@b.co', subject: 'Hello & welcome', body: 'Line 1\nLine 2' })).toBe(
-      'mailto:a%40b.co?subject=Hello%20%26%20welcome&body=Line%201%0ALine%202',
+      'mailto:a@b.co?subject=Hello%20%26%20welcome&body=Line%201%0ALine%202',
     );
-    expect(email({ to: ['a@b.co', 'c@d.co'], cc: 'e@f.co' })).toBe('mailto:a%40b.co,c%40d.co?cc=e%40f.co');
+    expect(email({ to: ['a@b.co', 'c@d.co'], cc: 'e@f.co' })).toBe('mailto:a@b.co,c@d.co?cc=e@f.co');
   });
 
   it('geo validates ranges', () => {

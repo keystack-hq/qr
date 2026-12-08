@@ -27,9 +27,9 @@ export interface RenderOptions {
 
 export interface ResolvedOptions {
   scale: number;
-  /** Normalised `#rrggbb` / `#rrggbbaa`. */
   margin: number;
   marginRight: number;
+  /** Normalised `#rrggbb` / `#rrggbbaa`. */
   foreground: string;
   /** Normalised `#rrggbb` / `#rrggbbaa`, or `transparent`. */
   background: string;

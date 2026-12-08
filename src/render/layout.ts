@@ -26,6 +26,8 @@ export interface Layout {
 }
 
 const LINEAR_VERTICAL_MARGIN = 4;
+/** Approximate advance width of a monospace glyph, in ems. */
+const MONOSPACE_ADVANCE = 0.6;
 
 export function computeLayout(symbol: AnySymbol, o: ResolvedOptions, withText = o.showText): Layout {
   if (symbol.kind === 'matrix') {
@@ -47,8 +49,17 @@ export function computeLayout(symbol: AnySymbol, o: ResolvedOptions, withText = 
   }
 
   const top = LINEAR_VERTICAL_MARGIN;
-  const left = o.margin;
   const showText = withText && symbol.labels.length > 0;
+  // Widen the margins if needed so labels outside the bars (EAN-13, UPC-A) are never clipped.
+  let left = o.margin;
+  let right = o.marginRight;
+  if (showText) {
+    for (const label of symbol.labels) {
+      const half = label.text.length * o.fontSize * MONOSPACE_ADVANCE * 0.5;
+      left = Math.max(left, half - label.x);
+      right = Math.max(right, label.x + half - symbol.width);
+    }
+  }
   const guardExtra = showText && symbol.guards ? o.fontSize * 0.5 : 0;
   const rects: Rect[] = [];
   let x = 0;
@@ -70,5 +81,5 @@ export function computeLayout(symbol: AnySymbol, o: ResolvedOptions, withText = 
     for (const label of symbol.labels) texts.push({ text: label.text, x: label.x + left, y: baseline, size: o.fontSize });
     height = baseline + o.fontSize * 0.25 + LINEAR_VERTICAL_MARGIN;
   }
-  return { width: left + symbol.width + o.marginRight, height, rects, texts };
+  return { width: left + symbol.width + right, height, rects, texts };
 }

@@ -21,7 +21,7 @@ const PATTERNS = [
 const enum CodeSet { A = 0, B = 1, C = 2 }
 const START = [103, 104, 105];
 const SHIFT = 98;
-/** CODE_TO[from][to] symbol value that switches code set. */
+/** SWITCH[from][to]: symbol value that switches code set. */
 const SWITCH: number[][] = [
   [-1, 100, 99],
   [101, -1, 99],

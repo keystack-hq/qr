@@ -12,11 +12,11 @@ export interface TerminalOptions {
   barHeight?: number;
 }
 
-/** Render a symbol as text using Unicode half-block characters (two module rows per line). */
 function count(name: string, v: number | undefined): void {
   if (v !== undefined && !(Number.isInteger(v) && v >= 0)) throw new TypeError(`${name} must be a non-negative integer`);
 }
 
+/** Render a symbol as text using Unicode half-block characters (two module rows per line). */
 export function toTerminal(symbol: AnySymbol, options: TerminalOptions = {}): string {
   count('margin', options.margin);
   count('barHeight', options.barHeight);

@@ -32,8 +32,9 @@ export interface CanvasOptions extends RenderOptions {
 export function toCanvas<T extends CanvasLike>(symbol: AnySymbol, canvas: T, options: CanvasOptions = {}): T {
   const o = resolveOptions(symbol, options);
   const layout = computeLayout(symbol, o);
-  canvas.width = Math.ceil(layout.width * o.scale);
-  canvas.height = Math.ceil(layout.height * o.scale);
+  // Same rounding as drawLayout, so the drawn area exactly fills the canvas.
+  canvas.width = Math.max(1, Math.round(layout.width * o.scale));
+  canvas.height = Math.max(1, Math.round(layout.height * o.scale));
   const ctx = canvas.getContext('2d') as Canvas2DContext | null;
   if (!ctx) throw new Error('Could not get a 2D context from the canvas');
   drawLayout(ctx, layout, o.scale, o.foreground, o.background, o.fontFamily);
@@ -56,7 +57,7 @@ export function drawToContext(
   const o = resolveOptions(symbol, options);
   const layout = computeLayout(symbol, o);
   drawLayout(ctx, layout, o.scale, o.foreground, o.background, o.fontFamily, options.x ?? 0, options.y ?? 0);
-  return { width: layout.width * o.scale, height: layout.height * o.scale };
+  return { width: Math.round(layout.width * o.scale), height: Math.round(layout.height * o.scale) };
 }
 
 function drawLayout(

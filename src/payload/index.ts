@@ -59,9 +59,19 @@ export interface EmailOptions {
   bcc?: string | string[];
 }
 
+/**
+ * Percent-encode an address for a `mailto:` URI, leaving the domain-separating
+ * `@` literal (RFC 6068): some scanners do not decode `%40` there.
+ */
+function address(addr: string): string {
+  const at = addr.lastIndexOf('@');
+  if (at < 0) return encodeURIComponent(addr);
+  return `${encodeURIComponent(addr.slice(0, at))}@${encodeURIComponent(addr.slice(at + 1))}`;
+}
+
 /** An email draft (`mailto:` URI). */
 export function email(options: EmailOptions): string {
-  const list = (v: string | string[]) => (Array.isArray(v) ? v : [v]).map(encodeURIComponent).join(',');
+  const list = (v: string | string[]) => (Array.isArray(v) ? v : [v]).map(address).join(',');
   const params: string[] = [];
   if (options.cc) params.push(`cc=${list(options.cc)}`);
   if (options.bcc) params.push(`bcc=${list(options.bcc)}`);

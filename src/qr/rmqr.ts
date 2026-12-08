@@ -109,8 +109,14 @@ export function encodeRMQR(data: string | Uint8Array, options: RMQROptions = {})
     if (candidates.length === 0) throw new EncodeError(`Unknown rMQR version "${options.version}"`);
   }
   if (options.height !== undefined) {
-    candidates = candidates.filter(({ v }) => v.height === options.height);
-    if (candidates.length === 0) throw new EncodeError(`Invalid rMQR height ${options.height} (use 7–17, odd)`);
+    const height = options.height;
+    if (!RMQR_TABLE.some((v) => v.height === height)) {
+      throw new EncodeError(`Invalid rMQR height ${height} (use 7, 9, 11, 13, 15 or 17)`);
+    }
+    candidates = candidates.filter(({ v }) => v.height === height);
+    if (candidates.length === 0) {
+      throw new EncodeError(`rMQR version "${options.version}" does not have height ${height}`);
+    }
   }
   if (options.maxWidth !== undefined) {
     const max = options.maxWidth;
@@ -152,9 +158,7 @@ export function encodeRMQR(data: string | Uint8Array, options: RMQROptions = {})
   placeBits(grid, bytesAsBits(codewords), v.width - 2);
   applyMask(grid, QR_MASKS[4]!);
 
-  const formatData = bchEncode(((level === 'H' ? 1 : 0) << 5) | index, 0x1f25, 12);
-  const left = formatData ^ 0x1fab2;
-  const right = formatData ^ 0x20a7b;
+  const [left, right] = rmqrFormatBits(level, index);
   const { width: w, height: h } = v;
   for (let i = 0; i < 5; i++) {
     for (let j = 0; j < 3; j++) {

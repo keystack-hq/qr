@@ -84,7 +84,8 @@ export function encodeMicroQR(data: string | Uint8Array, options: MicroQROptions
     if (mode === 'auto') segments = optimalSegments(units, spec);
     else {
       const seg = singleModeSegment(mode, units);
-      segments = seg && spec.modeIndicator(mode) !== undefined ? [seg] : null;
+      if (!seg) throw new EncodeError(`Input cannot be encoded in ${mode} mode`);
+      segments = spec.modeIndicator(mode) !== undefined ? [seg] : null;
     }
     if (!segments) continue;
     const bits = new BitBuffer();
