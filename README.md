@@ -1,17 +1,40 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/keystack-hq/qr/main/.github/assets/logo.svg" width="128" height="128" alt="@keystackhq/qr logo: a QR code linking to keystack.org">
+
 # @keystackhq/qr
 
-QR Code, Micro QR, rMQR and 1D barcode generator for **Node.js and browsers**.
-Zero dependencies, fully typed, tree-shakeable, with accessible SVG output.
+**QR Code, Micro QR, rMQR and 1D barcodes for Node.js and the browser.**<br>
+Zero dependencies · fully typed · tree-shakeable · accessible SVG
+
+[![npm version](https://img.shields.io/npm/v/@keystackhq/qr?color=4f46e5)](https://www.npmjs.com/package/@keystackhq/qr)
+[![CI](https://github.com/keystack-hq/qr/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/keystack-hq/qr/actions/workflows/release.yml)
+[![minzipped size](https://img.shields.io/bundlephobia/minzip/@keystackhq/qr?label=minzipped)](https://bundlephobia.com/package/@keystackhq/qr)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/@keystackhq/qr?activeTab=dependencies)
+[![types](https://img.shields.io/npm/types/@keystackhq/qr)](https://www.npmjs.com/package/@keystackhq/qr)
+[![license](https://img.shields.io/npm/l/@keystackhq/qr)](https://github.com/keystack-hq/qr/blob/main/LICENSE)
+
+[Quick start](#quick-start) · [Encoders](#encoders) · [Renderers](#renderers) · [Accessibility](#accessibility) · [CLI](#command-line) · [Changelog](https://github.com/keystack-hq/qr/releases)
+
+</div>
+
+## Features
 
 - **2D:** QR Code (versions 1–40), Micro QR (M1–M4), rMQR (all 32 rectangular sizes)
 - **1D:** Code 128 (incl. GS1-128), EAN-13, EAN-8, UPC-A, Code 39, ITF, ITF-14
-- **Output:** SVG, PNG, Canvas / OffscreenCanvas, data URLs, terminal text
-- **Accessibility:** SVG and canvas output carry an accessible name and description; colour choices that hurt scanning trigger warnings
+- **Output:** SVG, PNG, Canvas / OffscreenCanvas, data URLs, terminal text, all synchronous
+- **Accessible:** SVG and canvas output carry an accessible name and description; colour choices that hurt scanning trigger warnings
 - **Payloads:** Wi-Fi, vCard, MECARD, calendar events, email, phone, SMS, geo
+- **Runs anywhere:** Node.js 18+ and modern browsers, ESM and CommonJS; encoding and SVG/PNG output need no Node.js or DOM APIs, so they also work in web workers and edge runtimes
+- **Verified:** every symbol type is decoded by an independent reader (ZXing) in Node.js and Chrome
+
+## Install
 
 ```sh
 npm install @keystackhq/qr
 ```
+
+Or with `pnpm add @keystackhq/qr`, `yarn add @keystackhq/qr` or `bun add @keystackhq/qr`.
 
 ## Quick start
 
@@ -28,7 +51,7 @@ Every encoder returns a **symbol** (a grid of modules); every renderer turns a s
 Encoders and renderers can be combined freely:
 
 ```ts
-import { encodeRMQR, encodeBarcode, toCanvas, toTerminal } from '@keystackhq/qr';
+import { encodeQR, encodeRMQR, encodeBarcode, toCanvas, toSVG, toTerminal } from '@keystackhq/qr';
 
 toCanvas(encodeRMQR('LOT 4471-B'), document.querySelector('canvas')!);
 console.log(toTerminal(encodeQR('hello')));
@@ -181,7 +204,8 @@ A QR code is an image of a link, so people who cannot see or scan it need a text
 ## Payload builders
 
 ```ts
-import { wifi, vcard, mecard, event, email, tel, sms, geo } from '@keystackhq/qr/payload';
+import { encodeQR } from '@keystackhq/qr';
+import { wifi, vcard, event, email, tel, geo } from '@keystackhq/qr/payload';
 
 encodeQR(wifi({ ssid: 'Keystack Guest', password: 'secret' }));
 encodeQR(vcard({ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' }));
@@ -225,35 +249,25 @@ Reed–Solomon against the standard's worked example.
 
 The same suite runs in Node.js and in headless Chrome. The browser run also decodes real canvas
 output, SVG and PNG rendered by the browser itself, and data URLs, and it checks accessible names
-through the browser's accessibility tree. The built package is packed, installed into a clean
-project and exercised through ESM, CommonJS, TypeScript (`nodenext` and `bundler`) and the CLI.
+through the browser's accessibility tree. Every release is packed, installed into a clean project and
+exercised through ESM, CommonJS, TypeScript (`nodenext` and `bundler`) and the CLI on Node.js 18–24,
+then published from CI with [npm provenance](https://docs.npmjs.com/generating-provenance-statements).
+
+## Contributing
+
+Bug reports and pull requests are welcome on [GitHub](https://github.com/keystack-hq/qr/issues).
 
 ```sh
+git clone https://github.com/keystack-hq/qr.git && cd qr
+npm install
 npm run check          # typecheck, build, Node + browser tests, package smoke test
-npm test               # Node tests
-npm run test:browser   # headless Chrome (uses installed Chrome; or `npx playwright install chromium`
-                       # and set PW_CHANNEL=chromium)
-npm run test:coverage
 ```
 
-## Releasing
-
-Releases are automatic. Every push to `main`, including merged pull requests, runs the full CI suite.
-If it passes, [semantic-release](https://semantic-release.gitbook.io/) reads the commit messages
-since the last release and then:
-
-1. chooses the next version from [Conventional Commits](https://www.conventionalcommits.org/):
-   `fix:` gives a patch (0.1.0 → 0.1.1), `feat:` gives a minor (0.1.0 → 0.2.0), and `feat!:` or a
-   `BREAKING CHANGE:` footer gives a major (while on 0.x this produces **1.0.0**, so use it deliberately);
-   `docs:`, `chore:`, `ci:`, `test:` and `refactor:` do not release;
-2. tags the commit `vX.Y.Z` and publishes a GitHub Release with generated notes;
-3. publishes to npm using [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, no
-   stored token) with signed provenance.
-
-Pull requests are squash-merged, and the PR title becomes the commit message, so PR titles must be
-Conventional Commits. A check enforces this. The version in `package.json` on `main` is not updated;
-git tags and npm hold the real version.
+Browser tests use your installed Google Chrome; without it, run `npx playwright install chromium`
+and set `PW_CHANNEL=chromium`. Encoder changes need a test that decodes the output with ZXing.
+Pull request titles must follow [Conventional Commits](https://www.conventionalcommits.org/)
+(`fix: …`, `feat: …`, `docs: …`), because they determine the next release version.
 
 ## License
 
-MIT © Keystack LTD
+[MIT](https://github.com/keystack-hq/qr/blob/main/LICENSE) © Keystack LTD

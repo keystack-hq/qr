@@ -15,7 +15,7 @@ jobs:
 
   release:
     needs: ci
-    # Off until npm trusted publishing is configured (see README "Releasing").
+    # Gate: set the repo variable NPM_RELEASES_ENABLED=true once npm trusted publishing is configured.
     if: vars.NPM_RELEASES_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
