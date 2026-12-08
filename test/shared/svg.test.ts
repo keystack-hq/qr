@@ -103,7 +103,7 @@ describe('toSVG', () => {
   it('logs warnings to console by default and can be silenced', () => {
     const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     toSVG(encodeQR('x'), { foreground: '#eeeeee' });
-    expect(spy).toHaveBeenCalledWith(expect.stringContaining('[@keystack/qr]'));
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining('[@keystackhq/qr]'));
     spy.mockClear();
     toSVG(encodeQR('x'), { foreground: '#eeeeee', onWarning: false });
     toSVG(encodeQR('x'));

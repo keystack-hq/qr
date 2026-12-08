@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+Releases after 0.1.0 are documented in [GitHub Releases](https://github.com/keystack-hq/qr/releases), generated automatically from commit messages.
+
+## 0.1.0
 
 Initial release.
 

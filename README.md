@@ -1,4 +1,4 @@
-# @keystack/qr
+# @keystackhq/qr
 
 QR Code, Micro QR, rMQR and 1D barcode generator for **Node.js and browsers**.
 Zero dependencies, fully typed, tree-shakeable, with accessible SVG output.
@@ -10,13 +10,13 @@ Zero dependencies, fully typed, tree-shakeable, with accessible SVG output.
 - **Payloads:** Wi-Fi, vCard, MECARD, calendar events, email, phone, SMS, geo
 
 ```sh
-npm install @keystack/qr
+npm install @keystackhq/qr
 ```
 
 ## Quick start
 
 ```ts
-import { encodeQR, toSVG, toPNG } from '@keystack/qr';
+import { encodeQR, toSVG, toPNG } from '@keystackhq/qr';
 
 const qr = encodeQR('https://keystack.org');
 
@@ -28,7 +28,7 @@ Every encoder returns a **symbol** (a grid of modules); every renderer turns a s
 Encoders and renderers can be combined freely:
 
 ```ts
-import { encodeRMQR, encodeBarcode, toCanvas, toTerminal } from '@keystack/qr';
+import { encodeRMQR, encodeBarcode, toCanvas, toTerminal } from '@keystackhq/qr';
 
 toCanvas(encodeRMQR('LOT 4471-B'), document.querySelector('canvas')!);
 console.log(toTerminal(encodeQR('hello')));
@@ -39,7 +39,7 @@ const ean = toSVG(encodeBarcode('590123412345', 'ean13')); // check digit added 
 
 ```ts
 import { writeFileSync } from 'node:fs';
-import { encodeQR, toPNG, toSVG } from '@keystack/qr';
+import { encodeQR, toPNG, toSVG } from '@keystackhq/qr';
 
 const qr = encodeQR('https://keystack.org', { ecLevel: 'Q' });
 writeFileSync('code.png', toPNG(qr, { scale: 8 }));
@@ -51,7 +51,7 @@ writeFileSync('code.svg', toSVG(qr, { xmlDeclaration: true }));
 ```html
 <img id="code" alt="" />
 <script type="module">
-  import { encodeQR, toDataURL } from 'https://esm.sh/@keystack/qr';
+  import { encodeQR, toDataURL } from 'https://esm.sh/@keystackhq/qr';
   const img = document.getElementById('code');
   img.src = toDataURL(encodeQR('https://keystack.org'));
   img.alt = 'QR code linking to keystack.org';
@@ -181,7 +181,7 @@ A QR code is an image of a link, so people who cannot see or scan it need a text
 ## Payload builders
 
 ```ts
-import { wifi, vcard, mecard, event, email, tel, sms, geo } from '@keystack/qr/payload';
+import { wifi, vcard, mecard, event, email, tel, sms, geo } from '@keystackhq/qr/payload';
 
 encodeQR(wifi({ ssid: 'Keystack Guest', password: 'secret' }));
 encodeQR(vcard({ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' }));
@@ -197,10 +197,10 @@ and passwords.
 ## Command line
 
 ```sh
-npx @keystack/qr "https://keystack.org"                 # print to terminal
-npx @keystack/qr -o code.png -s 10 "https://keystack.org"
-npx @keystack/qr -f ean13 -o product.svg 590123412345
-npx @keystack/qr --help
+npx @keystackhq/qr "https://keystack.org"                 # print to terminal
+npx @keystackhq/qr -o code.png -s 10 "https://keystack.org"
+npx @keystackhq/qr -f ean13 -o product.svg 590123412345
+npx @keystackhq/qr --help
 ```
 
 ## Limitations
@@ -235,6 +235,24 @@ npm run test:browser   # headless Chrome (uses installed Chrome; or `npx playwri
                        # and set PW_CHANNEL=chromium)
 npm run test:coverage
 ```
+
+## Releasing
+
+Releases are automatic. Every push to `main`, including merged pull requests, runs the full CI suite.
+If it passes, [semantic-release](https://semantic-release.gitbook.io/) reads the commit messages
+since the last release and then:
+
+1. chooses the next version from [Conventional Commits](https://www.conventionalcommits.org/):
+   `fix:` gives a patch (0.1.0 → 0.1.1), `feat:` gives a minor (0.1.0 → 0.2.0), and `feat!:` or a
+   `BREAKING CHANGE:` footer gives a major (while on 0.x this produces **1.0.0**, so use it deliberately);
+   `docs:`, `chore:`, `ci:`, `test:` and `refactor:` do not release;
+2. tags the commit `vX.Y.Z` and publishes a GitHub Release with generated notes;
+3. publishes to npm using [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, no
+   stored token) with signed provenance.
+
+Pull requests are squash-merged, and the PR title becomes the commit message, so PR titles must be
+Conventional Commits. A check enforces this. The version in `package.json` on `main` is not updated;
+git tags and npm hold the real version.
 
 ## License
 

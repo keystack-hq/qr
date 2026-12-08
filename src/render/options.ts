@@ -45,7 +45,7 @@ const reported = new Set<string>();
 function logOnce(w: RenderWarning): void {
   if (reported.has(w.message)) return;
   reported.add(w.message);
-  console.warn(`[@keystack/qr] ${w.message}`);
+  console.warn(`[@keystackhq/qr] ${w.message}`);
 }
 
 function positive(name: string, v: number | undefined, fallback: number, allowZero = false): number {

@@ -17,24 +17,24 @@ try {
 
   writeFileSync(
     join(work, 'esm.mjs'),
-    `import { encodeQR, toSVG, toPNG } from '@keystack/qr';
-import { wifi } from '@keystack/qr/payload';
+    `import { encodeQR, toSVG, toPNG } from '@keystackhq/qr';
+import { wifi } from '@keystackhq/qr/payload';
 const s = encodeQR(wifi({ ssid: 'x', password: 'y' }));
 if (!toSVG(s).startsWith('<svg') || toPNG(s)[1] !== 0x50) throw new Error('ESM render failed');
 console.log('esm ok', s.version);`,
   );
   writeFileSync(
     join(work, 'cjs.cjs'),
-    `const { encodeBarcode, toSVG } = require('@keystack/qr');
-const { vcard } = require('@keystack/qr/payload');
+    `const { encodeBarcode, toSVG } = require('@keystackhq/qr');
+const { vcard } = require('@keystackhq/qr/payload');
 if (!toSVG(encodeBarcode('590123412345', 'ean13')).includes('EAN-13')) throw new Error('CJS failed');
 if (!vcard({ name: 'A' }).startsWith('BEGIN:VCARD')) throw new Error('CJS payload failed');
 console.log('cjs ok');`,
   );
   writeFileSync(
     join(work, 'types.ts'),
-    `import { encodeQR, encodeRMQR, toSVG, type MatrixSymbol, type QROptions } from '@keystack/qr';
-import { email } from '@keystack/qr/payload';
+    `import { encodeQR, encodeRMQR, toSVG, type MatrixSymbol, type QROptions } from '@keystackhq/qr';
+import { email } from '@keystackhq/qr/payload';
 const opts: QROptions = { ecLevel: 'H' };
 const s: MatrixSymbol = encodeQR(email({ to: 'a@b.co' }), opts);
 const r = encodeRMQR('x', { ecLevel: 'M' });
