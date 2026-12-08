@@ -17,6 +17,14 @@
   ],
   "author": "Peter Gilmour <peter@keystack.org>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keystack-hq/qr.git"
+  },
+  "homepage": "https://github.com/keystack-hq/qr#readme",
+  "bugs": {
+    "url": "https://github.com/keystack-hq/qr/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
@@ -46,7 +54,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "keystack-qr": "./dist/cli.js"
+    "keystack-qr": "dist/cli.js"
   },
   "files": [
     "dist",
