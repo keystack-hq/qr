@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+.vitest-attachments/
+__screenshots__/
+.omc/
+.DS_Store

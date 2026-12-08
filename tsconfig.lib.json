@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2020"],
+    "types": []
+  },
+  "include": ["src", "types/runtime.d.ts"],
+  "exclude": ["src/cli.ts"]
+}
